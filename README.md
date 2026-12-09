@@ -45,6 +45,14 @@ Hosted on https://enacit4r-cdn.epfl.ch/
    s3cmd put --recursive --acl-public --guess-mime-type myProjectDataOrDist s3://${BUCKET_NAME}/myProject/${VERSION_NAME}/
    ```
 
+   `s3cmd` cannot guess the type of some files, for example `.geojson` and `.sld`. The CDN sends a file with no type uncompressed. Upload these files in a second pass, with the type set by hand:
+
+   ```bash
+   s3cmd put --recursive --acl-public --no-guess-mime-type --mime-type application/json --exclude '*' --include '*.geojson' myProjectDataOrDist s3://${BUCKET_NAME}/myProject/${VERSION_NAME}/
+   ```
+
+   Make sure that the type is correct before the first request through the CDN: `s3cmd info s3://${BUCKET_NAME}/myProject/${VERSION_NAME}/path/to/file.geojson`. The CDN keeps the first answer for each URL for one year, with its headers.
+
 4. Use it
 
 https://enacit4r-cdn.epfl.ch/myProject/2022-05-08/path/to/my/file
